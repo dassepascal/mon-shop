@@ -35,9 +35,16 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $cart = session()->get('cart', []);
+        $cartCount = array_sum(array_column($cart, 'quantity'));
+
         return [
             ...parent::share($request),
-            //
+            'flash' => [
+                'cart_success'       => session('cart_success'),
+                'newsletter_success' => session('newsletter_success'),
+            ],
+            'cartCount' => $cartCount,
         ];
     }
 }
