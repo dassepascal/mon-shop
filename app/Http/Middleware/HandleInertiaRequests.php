@@ -43,8 +43,17 @@ class HandleInertiaRequests extends Middleware
             'flash' => [
                 'cart_success'       => session('cart_success'),
                 'newsletter_success' => session('newsletter_success'),
+                'success'            => session('success'),
             ],
             'cartCount' => $cartCount,
+            'auth' => [
+                'user' => $request->user() ? [
+                    'id'       => $request->user()->id,
+                    'name'     => $request->user()->name,
+                    'email'    => $request->user()->email,
+                    'is_admin' => $request->user()->is_admin,
+                ] : null,
+            ],
         ];
     }
 }
