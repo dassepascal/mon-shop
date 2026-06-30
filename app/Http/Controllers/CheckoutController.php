@@ -32,6 +32,13 @@ class CheckoutController extends Controller
             $price = (float) $item['price'];
             $qty   = (int) $item['quantity'];
 
+            $product = Product::find($productId);
+            if ($product) {
+                if (! $product->is_active) continue;
+                $price = (float) $product->price;
+                $name  = $product->name;
+            }
+
             $total += $price * $qty;
             $cartData[$productId] = ['name' => $name, 'price' => $price, 'quantity' => $qty];
 

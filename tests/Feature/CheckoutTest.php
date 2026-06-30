@@ -20,15 +20,15 @@ it('ignore les produits inactifs du panier', function () {
     $user    = User::factory()->create();
     $product = Product::factory()->inactive()->create(['price' => 25.00]);
 
-    $this->withSession(['cart' => [
-        $product->id => ['name' => $product->name, 'price' => 25.00, 'quantity' => 1],
-    ]]);
-
-    // Stripe n'est pas appelé car le panier devient vide après filtrage
-    $response = $this->actingAs($user)->post(route('checkout.store'));
+    $response = $this->actingAs($user)
+        ->withSession(['cart' => [
+            $product->id => ['name' => $product->name, 'price' => 25.00, 'quantity' => 1],
+        ]])
+        ->post(route('checkout.store'));
 
     $response->assertRedirect(route('cart.show'));
     $response->assertSessionHas('error');
+    expect(\App\Models\Order::count())->toBe(0);
 });
 
 it('page de succès charge la commande via session_id Stripe', function () {
