@@ -9,14 +9,28 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\StockController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CheckoutController;
+
+// ── Auth client ─────────────────────────────────────────────────
+Route::get('/login',    [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login',   [AuthController::class, 'login'])->name('login.post');
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+Route::post('/register',[AuthController::class, 'register'])->name('register.post');
+Route::post('/logout',  [AuthController::class, 'logout'])->name('logout');
 
 // ── Boutique publique ───────────────────────────────────────────
 Route::get('/', [ShopController::class, 'index'])->name('home');
 
 Route::prefix('cart')->name('cart.')->group(function () {
-    Route::post('/add', [CartController::class, 'add'])->name('add');
+    Route::get('/',            [CartController::class, 'show'])->name('show');
+    Route::post('/add',        [CartController::class, 'add'])->name('add');
     Route::delete('/remove/{id}', [CartController::class, 'remove'])->name('remove');
 });
+
+Route::post('/checkout',         [CheckoutController::class, 'store'])->name('checkout.store');
+Route::get('/checkout/success',  [CheckoutController::class, 'success'])->name('checkout.success');
+Route::get('/checkout/cancel',   [CheckoutController::class, 'cancel'])->name('checkout.cancel');
 
 Route::post('/newsletter', [NewsletterController::class, 'store'])->name('newsletter.store');
 

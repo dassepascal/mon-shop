@@ -10,6 +10,11 @@ return Application::configure(basePath: dirname(__DIR__))
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        then: function () {
+            \Illuminate\Support\Facades\Route::post('/stripe/webhook', [\App\Http\Controllers\CheckoutController::class, 'webhook'])
+                ->name('stripe.webhook')
+                ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [

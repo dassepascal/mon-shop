@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { usePage } from '@inertiajs/react';
+import { useState, useEffect, useRef } from 'react';
+import { usePage, router } from '@inertiajs/react';
 
 const navLinks = [
     { label: 'Boutique',    href: '#boutique' },
@@ -11,9 +11,23 @@ const navLinks = [
 export default function Navbar() {
     const { cartCount, auth } = usePage().props;
     const user = auth?.user ?? null;
-    const [scrolled,  setScrolled]  = useState(false);
-    const [menuOpen,  setMenuOpen]  = useState(false);
-    const [searchOpen, setSearchOpen] = useState(false);
+    const [scrolled,    setScrolled]    = useState(false);
+    const [menuOpen,    setMenuOpen]    = useState(false);
+    const [searchOpen,  setSearchOpen]  = useState(false);
+    const [accountOpen, setAccountOpen] = useState(false);
+    const accountRef = useRef(null);
+
+    const logout = () => router.post('/logout');
+
+    useEffect(() => {
+        const handler = (e) => {
+            if (accountRef.current && !accountRef.current.contains(e.target)) {
+                setAccountOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handler);
+        return () => document.removeEventListener('mousedown', handler);
+    }, []);
 
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 20);
@@ -75,20 +89,40 @@ export default function Navbar() {
 
                         {/* Connexion / Compte */}
                         {user ? (
-                            <a
-                                href="/admin"
-                                className="p-2 text-ink-muted hover:text-brand-500 transition-colors"
-                                aria-label="Mon compte"
-                                title={user.name}
-                            >
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                                        d="M5.121 17.804A8.966 8.966 0 0112 15c2.21 0 4.235.8 5.879 2.121M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                                </svg>
-                            </a>
+                            <div className="relative" ref={accountRef}>
+                                <button
+                                    onClick={() => setAccountOpen(!accountOpen)}
+                                    className="p-2 text-ink-muted hover:text-brand-500 transition-colors"
+                                    aria-label="Mon compte"
+                                    title={user.name}
+                                >
+                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                            d="M5.121 17.804A8.966 8.966 0 0112 15c2.21 0 4.235.8 5.879 2.121M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                </button>
+                                {accountOpen && (
+                                    <div className="absolute right-0 mt-1 w-48 bg-white rounded-xl border border-border shadow-lg py-1 z-50">
+                                        <p className="px-4 py-2 text-xs text-ink-muted font-medium truncate border-b border-border mb-1">
+                                            {user.name}
+                                        </p>
+                                        {user.is_admin && (
+                                            <a href="/admin" className="block px-4 py-2 text-sm text-ink hover:text-brand-500 hover:bg-gray-50">
+                                                Administration
+                                            </a>
+                                        )}
+                                        <button
+                                            onClick={logout}
+                                            className="w-full text-left px-4 py-2 text-sm text-ink hover:text-red-500 hover:bg-gray-50"
+                                        >
+                                            Se déconnecter
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
                         ) : (
                             <a
-                                href="/admin/login"
+                                href="/login"
                                 className="p-2 text-ink-muted hover:text-brand-500 transition-colors"
                                 aria-label="Se connecter"
                             >
@@ -100,7 +134,7 @@ export default function Navbar() {
                         )}
 
                         {/* Panier */}
-                        <a href="#" className="relative p-2 text-ink-muted hover:text-brand-500 transition-colors" aria-label="Panier">
+                        <a href="/cart" className="relative p-2 text-ink-muted hover:text-brand-500 transition-colors" aria-label="Panier">
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                     d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -161,13 +195,15 @@ export default function Navbar() {
                         <div className="flex items-center gap-6 pt-3 border-t border-border mt-2">
                             <button className="text-ink-muted text-sm">Rechercher</button>
                             <button className="text-ink-muted text-sm">Favoris</button>
-                            <a href="#" className="text-ink-muted text-sm flex items-center gap-1">
+                            <a href="/cart" className="text-ink-muted text-sm flex items-center gap-1">
                                 Panier {cartCount > 0 && <span className="bg-promo text-white text-xs px-1.5 py-0.5 rounded-full">{cartCount}</span>}
                             </a>
                             {user ? (
-                                <a href="/admin" className="text-ink-muted text-sm">{user.name}</a>
+                                <button onClick={logout} className="text-ink-muted text-sm hover:text-red-500">
+                                    {user.name} · Déconnexion
+                                </button>
                             ) : (
-                                <a href="/admin/login" className="text-ink-muted text-sm">Connexion</a>
+                                <a href="/login" className="text-ink-muted text-sm">Connexion</a>
                             )}
                         </div>
                     </div>

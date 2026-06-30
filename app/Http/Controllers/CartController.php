@@ -4,9 +4,20 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class CartController extends Controller
 {
+    public function show(): Response
+    {
+        $cart = session()->get('cart', []);
+        $items = collect($cart)->map(fn ($item, $id) => array_merge($item, ['id' => (int) $id]))->values();
+        $total = $items->sum(fn ($i) => $i['price'] * $i['quantity']);
+
+        return Inertia::render('Cart', ['items' => $items, 'total' => $total]);
+    }
+
     public function add(Request $request): RedirectResponse
     {
         $request->validate([
