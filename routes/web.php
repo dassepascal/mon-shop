@@ -25,12 +25,14 @@ Route::get('/', [ShopController::class, 'index'])->name('home');
 Route::prefix('cart')->name('cart.')->group(function () {
     Route::get('/',            [CartController::class, 'show'])->name('show');
     Route::post('/add',        [CartController::class, 'add'])->name('add');
+    Route::patch('/update/{id}', [CartController::class, 'update'])->name('update');
     Route::delete('/remove/{id}', [CartController::class, 'remove'])->name('remove');
 });
 
-Route::post('/checkout',         [CheckoutController::class, 'store'])->name('checkout.store');
-Route::get('/checkout/success',  [CheckoutController::class, 'success'])->name('checkout.success');
-Route::get('/checkout/cancel',   [CheckoutController::class, 'cancel'])->name('checkout.cancel');
+Route::post('/checkout',          [CheckoutController::class, 'store'])->name('checkout.store');
+Route::get('/checkout/success',   [CheckoutController::class, 'success'])->name('checkout.success');
+Route::get('/checkout/cancel',    [CheckoutController::class, 'cancel'])->name('checkout.cancel');
+Route::post('/checkout/webhook',  [CheckoutController::class, 'webhook'])->name('checkout.webhook');
 
 Route::post('/newsletter', [NewsletterController::class, 'store'])->name('newsletter.store');
 

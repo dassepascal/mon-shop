@@ -44,6 +44,22 @@ class CartController extends Controller
         return back()->with('cart_success', "« {$request->product_name} » ajouté au panier.");
     }
 
+    public function update(Request $request, int $id): RedirectResponse
+    {
+        $request->validate([
+            'quantity' => 'required|integer|min:1|max:99',
+        ]);
+
+        $cart = session()->get('cart', []);
+
+        if (isset($cart[$id])) {
+            $cart[$id]['quantity'] = (int) $request->quantity;
+            session()->put('cart', $cart);
+        }
+
+        return back();
+    }
+
     public function remove(int $id): RedirectResponse
     {
         $cart = session()->get('cart', []);

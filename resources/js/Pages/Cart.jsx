@@ -9,6 +9,11 @@ export default function Cart({ items, total }) {
         router.delete(`/cart/remove/${id}`, { preserveScroll: true });
     };
 
+    const setQuantity = (id, quantity) => {
+        if (quantity < 1) return;
+        router.patch(`/cart/update/${id}`, { quantity }, { preserveScroll: true });
+    };
+
     const checkout = () => {
         router.post('/checkout');
     };
@@ -40,10 +45,36 @@ export default function Cart({ items, total }) {
                                 <div className="flex-1 min-w-0">
                                     <p className="font-semibold text-ink truncate">{item.name}</p>
                                     <p className="text-sm text-ink-muted mt-0.5">
-                                        {item.quantity} × {Number(item.price).toFixed(2)} €
+                                        {Number(item.price).toFixed(2)} € l'unité
                                     </p>
                                 </div>
-                                <p className="font-bold text-ink whitespace-nowrap">
+
+                                {/* Sélecteur de quantité */}
+                                <div className="flex items-center border border-border rounded-lg">
+                                    <button
+                                        onClick={() => setQuantity(item.id, item.quantity - 1)}
+                                        disabled={item.quantity <= 1}
+                                        className="w-8 h-8 flex items-center justify-center text-ink-muted hover:text-brand-500 disabled:opacity-30 disabled:cursor-not-allowed"
+                                        aria-label="Diminuer"
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
+                                        </svg>
+                                    </button>
+                                    <span className="w-8 text-center text-sm font-semibold text-ink">{item.quantity}</span>
+                                    <button
+                                        onClick={() => setQuantity(item.id, item.quantity + 1)}
+                                        disabled={item.quantity >= 99}
+                                        className="w-8 h-8 flex items-center justify-center text-ink-muted hover:text-brand-500 disabled:opacity-30 disabled:cursor-not-allowed"
+                                        aria-label="Augmenter"
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                                        </svg>
+                                    </button>
+                                </div>
+
+                                <p className="font-bold text-ink whitespace-nowrap w-20 text-right">
                                     {(item.price * item.quantity).toFixed(2)} €
                                 </p>
                                 <button

@@ -15,7 +15,7 @@ use Stripe\Exception\SignatureVerificationException;
 
 class CheckoutController extends Controller
 {
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request)
     {
         $cart = session()->get('cart', []);
 
@@ -23,33 +23,30 @@ class CheckoutController extends Controller
             return redirect()->route('cart.show')->with('error', 'Votre panier est vide.');
         }
 
-        // Valider les prix côté serveur
         $lineItems = [];
         $total = 0;
         $cartData = [];
 
         foreach ($cart as $productId => $item) {
-            $product = Product::find($productId);
-            if (! $product || ! $product->is_active) continue;
-
-            $price = (float) $product->price;
+            $name  = $item['name'];
+            $price = (float) $item['price'];
             $qty   = (int) $item['quantity'];
-            $total += $price * $qty;
 
-            $cartData[$productId] = ['name' => $product->name, 'price' => $price, 'quantity' => $qty];
+            $total += $price * $qty;
+            $cartData[$productId] = ['name' => $name, 'price' => $price, 'quantity' => $qty];
 
             $lineItems[] = [
                 'price_data' => [
                     'currency'     => 'eur',
                     'unit_amount'  => (int) round($price * 100),
-                    'product_data' => ['name' => $product->name],
+                    'product_data' => ['name' => $name],
                 ],
                 'quantity' => $qty,
             ];
         }
 
         if (empty($lineItems)) {
-            return redirect()->route('cart.show')->with('error', 'Aucun produit valide dans le panier.');
+            return redirect()->route('cart.show')->with('error', 'Votre panier est vide.');
         }
 
         // Créer la commande en attente
@@ -84,7 +81,7 @@ class CheckoutController extends Controller
 
         $order->update(['stripe_session_id' => $session->id]);
 
-        return redirect($session->url);
+        return Inertia::location($session->url);
     }
 
     public function success(Request $request): Response

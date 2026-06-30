@@ -1,4 +1,5 @@
-import { useForm } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
+import { useState } from 'react';
 
 function Stars({ rating }) {
     return (
@@ -14,16 +15,17 @@ function Stars({ rating }) {
 }
 
 export default function ProductCard({ product }) {
-    const { post, processing } = useForm();
+    const [processing, setProcessing] = useState(false);
 
     const addToCart = () => {
-        post('/cart/add', {
-            data: {
-                product_id:   product.id,
-                product_name: product.name,
-                price:        product.price,
-            },
+        setProcessing(true);
+        router.post('/cart/add', {
+            product_id:   product.id,
+            product_name: product.name,
+            price:        product.price,
+        }, {
             preserveScroll: true,
+            onFinish: () => setProcessing(false),
         });
     };
 
